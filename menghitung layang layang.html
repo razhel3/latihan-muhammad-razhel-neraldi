@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Menghitung Luas dan Keliling Layang-Layang</title>
+  <script type="text/javascript">
+    function hitungluaskeliling() {
+      
+      let d1 = parseFloat(document.getElementById("d1").value);
+      let d2 = parseFloat(document.getElementById("d2").value);
+      let sisiA = parseFloat(document.getElementById("sisiA").value);
+      let sisiB = parseFloat(document.getElementById("sisiB").value);
+
+      
+      if (isNaN(d1) || isNaN(d2) || isNaN(sisiA) || isNaN(sisiB)) {
+        alert("Mohon isi semua nilai dengan angka!");
+        return;
+      }
+
+      let luas = 0.5 * d1 * d2;
+      let keliling = 2 * (sisiA + sisiB);
+
+      document.getElementById("luas").value = luas.toFixed(2);
+      document.getElementById("keliling").value = keliling.toFixed(2);
+    }
+  </script>
+</head>
+<body>
+  <form>
+    <h4>Menghitung Luas dan Keliling Layang-Layang</h4>
+    <table>
+      <tr>
+        <td>Diagonal 1 (d1)</td>
+        <td>:</td>
+        <td><input type="text" id="d1" name="d1"></td>
+      </tr>
+      <tr>
+        <td>Diagonal 2 (d2)</td>
+        <td>:</td>
+        <td><input type="text" id="d2" name="d2"></td>
+      </tr>
+      <tr>
+        <td>Sisi A</td>
+        <td>:</td>
+        <td><input type="text" id="sisiA" name="sisiA"></td>
+      </tr>
+      <tr>
+        <td>Sisi B</td>
+        <td>:</td>
+        <td><input type="text" id="sisiB" name="sisiB"></td>
+      </tr>
+      <tr>
+        <td>Luas</td>
+        <td>:</td>
+        <td><input type="text" id="luas" name="luas" disabled size="10"></td>
+      </tr>
+      <tr>
+        <td>Keliling</td>
+        <td>:</td>
+        <td><input type="text" id="keliling" name="keliling" disabled size="10"></td>
+      </tr>
+      <tr>
+        <td></td>
+        <td></td>
+        <td><input type="button" value="Hitung Luas & Keliling" onClick="hitungluaskeliling()"></td>
+      </tr>
+    </table>
+  </form>
+</body>
+</html>

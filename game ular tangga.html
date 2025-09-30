@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>🐍 Game Ular Neon</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      font-family: 'Press Start 2P', cursive;
+      color: #00ffcc;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin-top: 20px;
+      text-shadow: 2px 2px 10px #00ffcc;
+      font-size: 18px;
+    }
+
+    .top-bar {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+    }
+
+    #skor {
+      font-size: 14px;
+      text-shadow: 1px 1px 3px #000;
+    }
+
+    #restart {
+      padding: 10px 20px;
+      border: 2px solid #00ffcc;
+      background: transparent;
+      color: #00ffcc;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #restart:hover {
+      background: #00ffcc;
+      color: #000;
+      box-shadow: 0 0 10px #00ffcc;
+    }
+
+    #ruang {
+      border: 3px solid #00ffcc;
+      background-color: rgba(0, 0, 0, 0.8);
+      box-shadow: 0 0 20px #00ffcc;
+      margin-top: 20px;
+    }
+
+    #overlay {
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #ff0066;
+      font-size: 20px;
+      display: none;
+      text-shadow: 0 0 10px #ff0066;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>🐍 GAME ULAR NEON 🐍</h1>
+
+  <div class="top-bar">
+    <div id="skor">Skor: 0</div>
+    <button id="restart">🔁 MULAI ULANG</button>
+  </div>
+
+  <canvas id="ruang" width="500" height="500"></canvas>
+  <div id="overlay">💀 GAME OVER 💀</div>
+
+  <!-- Suara -->
+  <audio id="eatSound" src="https://actions.google.com/sounds/v1/cartoon/pop.ogg"></audio>
+  <audio id="gameOverSound" src="https://actions.google.com/sounds/v1/cartoon/concussive_hit_guitar_boing.ogg"></audio>
+
+  <script>
+    $(document).ready(function () {
+      const ruang = $("#ruang")[0];
+      const ctx = ruang.getContext("2d");
+      const lebar = $("#ruang").width();
+      const tinggi = $("#ruang").height();
+      const cw = 10;
+
+      let tekan;
+      let makanan;
+      let nilai;
+      let array_ular;
+      let game_loop;
+
+      const eatSound = document.getElementById("eatSound");
+      const gameOverSound = document.getElementById("gameOverSound");
+
+      // === Inisialisasi Game ===
+      function init() {
+        tekan = "right";
+        create_snake();
+        create_makanan();
+        nilai = 0;
+        $("#skor").text("Skor: " + nilai);
+        $("#overlay").hide();
+        if (typeof game_loop != "undefined") clearInterval(game_loop);
+        game_loop = setInterval(paint, 80);
+      }
+
+      init();
+
+      function create_snake() {
+        const length = 5;
+        array_ular = [];
+        for (let i = length - 1; i >= 0; i--) {
+          array_ular.push({ x: i, y: 0 });
+        }
+      }
+
+      function create_makanan() {
+        makanan = {
+          x: Math.round(Math.random() * (lebar - cw) / cw),
+          y: Math.round(Math.random() * (tinggi - cw) / cw)
+        };
+      }
+
+      // === Logika Game ===
+      function paint() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.9)";
+        ctx.fillRect(0, 0, lebar, tinggi);
+
+        let nx = array_ular[0].x;
+        let ny = array_ular[0].y;
+
+        if (tekan == "right") nx++;
+        else if (tekan == "left") nx--;
+        else if (tekan == "up") ny--;
+        else if (tekan == "down") ny++;
+
+        // tabrakan
+        if (
+          nx == -1 || nx == lebar / cw || ny == -1 || ny == tinggi / cw ||
+          cek_tabrakan(nx, ny, array_ular)
+        ) {
+          gameOver();
+          return;
+        }
+
+        // makan
+        if (nx == makanan.x && ny == makanan.y) {
+          var ekor = { x: nx, y: ny };
+          nilai++;
+          eatSound.play();
+          $("#skor").text("Skor: " + nilai);
+          create_makanan();
+        } else {
+          var ekor = array_ular.pop();
+          ekor.x = nx;
+          ekor.y = ny;
+        }
+
+        array_ular.unshift(ekor);
+
+        // gambar ular
+        for (let i = 0; i < array_ular.length; i++) {
+          const c = array_ular[i];
+          paint_cell(c.x, c.y);
+        }
+
+        // gambar makanan
+        paint_food(makanan.x, makanan.y);
+      }
+
+      // === Gambar Ular & Makanan ===
+      function paint_cell(x, y) {
+        ctx.fillStyle = "#00ffcc";
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = "#00ffcc";
+        ctx.fillRect(x * cw, y * cw, cw, cw);
+        ctx.strokeStyle = "#003333";
+        ctx.strokeRect(x * cw, y * cw, cw, cw);
+      }
+
+      function paint_food(x, y) {
+        ctx.fillStyle = "#ff0066";
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = "#ff0066";
+        ctx.fillRect(x * cw, y * cw, cw, cw);
+      }
+
+      // === Cek Tabrakan ===
+      function cek_tabrakan(x, y, array) {
+        for (let i = 0; i < array.length; i++) {
+          if (array[i].x == x && array[i].y == y) return true;
+        }
+        return false;
+      }
+
+      // === Game Over ===
+      function gameOver() {
+        clearInterval(game_loop);
+        gameOverSound.play();
+        $("#overlay").fadeIn(500);
+      }
+
+      // === Kontrol Keyboard ===
+      $(document).keydown(function (e) {
+        var key = e.which;
+        if (key == "37" && tekan != "right") tekan = "left";
+        else if (key == "38" && tekan != "down") tekan = "up";
+        else if (key == "39" && tekan != "left") tekan = "right";
+        else if (key == "40" && tekan != "up") tekan = "down";
+      });
+
+      // === Tombol Restart ===
+      $("#restart").click(function () {
+        init();
+      });
+    });
+  </script>
+</body>
+</html>
